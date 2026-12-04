@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feliz Navidad</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@1,600;1,800&family=Nunito:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --noche: #0d2a2a;
+    --noche-2: #143d3a;
+    --pino: #1f6b4f;
+    --arandano: #b3203a;
+    --oro: #f2c14e;
+    --nieve: #f6fbff;
+    --tinta: #1b2b2b;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body {
+    font-family: "Nunito", system-ui, sans-serif;
+    color: var(--nieve);
+    background: radial-gradient(ellipse at 50% 120%, var(--noche-2), var(--noche) 70%);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+  }
+  #nieve { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+  .escena { perspective: 1400px; position: relative; z-index: 1; }
+  .tarjeta {
+    position: relative;
+    width: min(86vw, 340px);
+    aspect-ratio: 3 / 4.2;
+    transition: transform .9s cubic-bezier(.5, 0, .2, 1);
+  }
+  .tarjeta.abierta { transform: translateX(50%); }
+
+  .interior, .portada {
+    position: absolute; inset: 0;
+    border-radius: 4px 10px 10px 4px;
+  }
+  .interior {
+    background: var(--nieve);
+    color: var(--tinta);
+    padding: 2rem 1.6rem;
+    display: flex; flex-direction: column; justify-content: center; gap: 1rem;
+    box-shadow: 0 20px 50px rgba(0,0,0,.45);
+  }
+  .portada {
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    transition: transform .9s cubic-bezier(.5, 0, .2, 1);
+    cursor: pointer;
+    border: 0; padding: 0; width: 100%;
+    background: none;
+    font: inherit; color: inherit;
+  }
+  .abierta .portada { transform: rotateY(-165deg); cursor: default; }
+  .cara {
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    backface-visibility: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    padding: 1.6rem 1rem 1.4rem;
+  }
+  .frente {
+    background: linear-gradient(170deg, var(--arandano), #7d1427);
+    box-shadow: 0 20px 50px rgba(0,0,0,.5), inset 0 0 0 6px rgba(242,193,78,.55);
+  }
+  .reverso {
+    background: #f1e6e8;
+    transform: rotateY(180deg);
+    box-shadow: inset -8px 0 18px rgba(0,0,0,.1);
+  }
+  .portada:focus-visible { outline: 3px solid var(--oro); outline-offset: 6px; }
+
+  h1 {
+    font-family: "Fraunces", Georgia, serif;
+    font-style: italic;
+    font-weight: 800;
+    font-size: clamp(2rem, 9vw, 2.6rem);
+    line-height: 1;
+    text-align: center;
+    color: var(--oro);
+  }
+  .toca { font-size: .95rem; opacity: .9; }
+
+  svg.arbol { width: 62%; height: auto; overflow: visible; }
+  .luz { transition: opacity .4s; }
+
+  .interior h2 {
+    font-family: "Fraunces", Georgia, serif;
+    font-style: italic;
+    font-weight: 600;
+    font-size: 1.7rem;
+    color: var(--arandano);
+  }
+  .interior p { line-height: 1.6; max-width: 34ch; }
+  label { font-size: .9rem; font-weight: 600; }
+  input {
+    width: 100%; margin-top: .3rem;
+    padding: .55rem .7rem;
+    font: inherit;
+    border: 2px solid #cfd8d6; border-radius: 8px;
+    background: #fff; color: var(--tinta);
+  }
+  input:focus-visible { outline: 3px solid var(--oro); border-color: var(--pino); }
+  .acciones { display: flex; gap: .6rem; flex-wrap: wrap; }
+  button.btn {
+    font: inherit; font-weight: 600;
+    padding: .6rem 1rem; border-radius: 999px; border: 0; cursor: pointer;
+    background: var(--pino); color: var(--nieve);
+  }
+  button.btn.sec { background: transparent; color: var(--pino); box-shadow: inset 0 0 0 2px var(--pino); }
+  button.btn:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+
+  @media (max-width: 700px) {
+    .tarjeta.abierta { transform: none; }
+    .abierta .portada { transform: rotateY(-165deg) translateX(-8%); opacity: 0; transition: transform .9s, opacity .5s .4s; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tarjeta, .portada, .luz { transition: none; }
+  }
+</style>
+</head>
+<body>
+<canvas id="nieve" aria-hidden="true"></canvas>
+
+<main class="escena">
+  <div class="tarjeta" id="tarjeta">
+    <section class="interior" aria-live="polite">
+      <h2 id="saludo">Para ti</h2>
+      <p>Que esta Navidad llegue con la casa llena, la mesa servida y un año nuevo con muchas razones para brindar. Gracias por estar.</p>
+      <div>
+        <label for="nombre">Escribe un nombre para personalizar</label>
+        <input id="nombre" type="text" maxlength="24" placeholder="Ej. Familia Pérez" autocomplete="off">
+      </div>
+      <div class="acciones">
+        <button class="btn" id="mas" type="button">Más nieve</button>
+        <button class="btn sec" id="cerrar" type="button">Cerrar tarjeta</button>
+      </div>
+    </section>
+
+    <button class="portada" id="portada" type="button" aria-label="Abrir tarjeta navideña">
+      <div class="cara frente">
+        <h1>Feliz<br>Navidad</h1>
+        <svg class="arbol" viewBox="0 0 120 150" aria-hidden="true">
+          <rect x="52" y="124" width="16" height="22" fill="#6b3f26"/>
+          <polygon points="60,50 98,100 22,100" fill="#1f6b4f"/>
+          <polygon points="60,28 92,76 28,76" fill="#2a8a64"/>
+          <polygon points="60,6 84,50 36,50" fill="#35a279"/>
+          <polygon points="60,70 108,128 12,128" fill="#175a41"/>
+          <polygon points="60,0 63,8 71,8 65,13 67,21 60,16 53,21 55,13 49,8 57,8" fill="#f2c14e"/>
+          <g id="luces"></g>
+        </svg>
+        <span class="toca">Toca para abrir</span>
+      </div>
+      <div class="cara reverso" aria-hidden="true"></div>
+    </button>
+  </div>
+</main>
+
+<script>
+  // --- Abrir y cerrar la tarjeta ---
+  const tarjeta = document.getElementById('tarjeta');
+  const portada = document.getElementById('portada');
+  function abrir(estado) {
+    tarjeta.classList.toggle('abierta', estado);
+    portada.setAttribute('aria-label', estado ? 'Tarjeta abierta' : 'Abrir tarjeta navideña');
+    portada.disabled = estado;
+  }
+  portada.addEventListener('click', () => abrir(true));
+  document.getElementById('cerrar').addEventListener('click', () => { abrir(false); portada.focus(); });
+
+  // --- Personalizar nombre ---
+  const nombre = document.getElementById('nombre');
+  const saludo = document.getElementById('saludo');
+  nombre.addEventListener('input', () => {
+    const v = nombre.value.trim();
+    saludo.textContent = v ? 'Para ' + v : 'Para ti';
+  });
+
+  // --- Luces del árbol (parpadean) ---
+  const NS = 'http://www.w3.org/2000/svg';
+  const colores = ['#f2c14e', '#ff5d73', '#7fd8ff', '#ffffff'];
+  const posiciones = [[60,22],[52,40],[70,44],[44,62],[62,64],[78,66],[36,86],[56,88],[76,90],[90,92],[28,112],[50,110],[70,112],[92,114]];
+  const luces = document.getElementById('luces');
+  const lista = posiciones.map(([x, y], i) => {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 3);
+    c.setAttribute('fill', colores[i % colores.length]);
+    c.setAttribute('class', 'luz');
+    luces.appendChild(c);
+    return c;
+  });
+  const reducir = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!reducir) {
+    setInterval(() => {
+      lista.forEach(c => { c.style.opacity = Math.random() > .35 ? 1 : .25; });
+    }, 700);
+  }
+
+  // --- Nieve ---
+  const lienzo = document.getElementById('nieve');
+  const ctx = lienzo.getContext('2d');
+  let copos = [];
+  let cantidad = reducir ? 40 : 110;
+
+  function medir() {
+    const r = window.devicePixelRatio || 1;
+    lienzo.width = innerWidth * r;
+    lienzo.height = innerHeight * r;
+    ctx.setTransform(r, 0, 0, r, 0, 0);
+  }
+  function nuevoCopo(arriba) {
+    return {
+      x: Math.random() * innerWidth,
+      y: arriba ? -10 : Math.random() * innerHeight,
+      r: Math.random() * 2.6 + .8,
+      v: Math.random() * 0.9 + .4,
+      f: Math.random() * Math.PI * 2
+    };
+  }
+  function ajustar() {
+    while (copos.length < cantidad) copos.push(nuevoCopo(false));
+    copos.length = Math.min(copos.length, cantidad);
+  }
+  function pintar() {
+    ctx.clearRect(0, 0, innerWidth, innerHeight);
+    ctx.fillStyle = 'rgba(246,251,255,.9)';
+    for (const c of copos) {
+      c.f += .01;
+      c.y += c.v;
+      c.x += Math.sin(c.f) * .4;
+      if (c.y > innerHeight + 10) Object.assign(c, nuevoCopo(true));
+      ctx.beginPath();
+      ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(pintar);
+  }
+  addEventListener('resize', medir);
+  medir(); ajustar(); pintar();
+
+  document.getElementById('mas').addEventListener('click', () => {
+    cantidad = Math.min(cantidad + 80, 500);
+    ajustar();
+  });
+</script>
+</body>
+</html>
